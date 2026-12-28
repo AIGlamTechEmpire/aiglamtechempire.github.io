@@ -966,6 +966,19 @@ border-color: var(--gold);
 }
 
 .pay-btn.primary:hover { opacity: 0.9; }
+@media (max-width: 700px) { header .arrow-bounce-h, header .pulse-btn { display: none !important; } }
+button.pay-btn { width: 100%; font-family: inherit; cursor: pointer; }
+button.pay-btn:disabled { opacity: 0.75; cursor: default; }
+.demo-pay { margin: auto; width: min(420px, calc(100vw - 32px)); border: 1px solid var(--gold); border-radius: 16px; background: #13263d; color: #fff; padding: 0; }
+.demo-pay::backdrop { background: rgba(5,10,18,0.8); }
+.demo-pay-tag { background: #dec171; color: #1D3557; font-weight: 700; font-size: 0.85rem; text-align: center; padding: 9px 14px; }
+.demo-pay-body { padding: 24px; }
+.demo-pay-body h3 { font-size: 1.1rem; margin-bottom: 4px; }
+.demo-pay-amount { font-size: 2.2rem; font-weight: 800; color: #dec171; margin: 6px 0 18px; }
+.demo-pay-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.14); }
+.demo-pay-body button { width: 100%; font: inherit; font-weight: 700; border-radius: 10px; padding: 14px; cursor: pointer; margin-top: 10px; }
+.demo-pay-go { border: 0; background: linear-gradient(135deg, var(--blush) 0%, var(--gold) 100%); color: #1D3557; }
+.demo-pay-close { border: 1px solid rgba(255,255,255,0.3); background: transparent; color: #fff; }
 
 /* ── Links Tab ───────────────────────────────────────────────── */
 .links-wrap {
@@ -1268,7 +1281,7 @@ header { padding: 14px 16px; }
 <div class="header-badge">Sample Portal</div>
 </div>
 </header>
-<div style="background:#dec171;color:#1D3557;text-align:center;font-weight:700;font-size:0.9rem;line-height:1.4;padding:10px 16px;">Sample page: this is an example of what a client receives. Nothing here can be signed or paid.</div>
+<div style="background:#dec171;color:#1D3557;text-align:center;font-weight:700;font-size:0.9rem;line-height:1.4;padding:10px 16px;">Sample page: this is what a client receives. Signing and payment are a demo, so nothing is sent or charged.</div>
 
 <!-- ── Hero Section ─────────────────────────────────────────────── -->
 <section class="hero">
@@ -1671,24 +1684,56 @@ style="position:absolute;top:0;left:0;width:100%;height:100%;background:#0d1b2a;
       </label>
     </div>
 
-    <button class="sign-submit-btn" id="sign-btn" type="button" disabled>Sample only: signing is turned off</button>
+    <button class="sign-submit-btn" id="sign-btn" type="button" onclick="handleSign()" disabled>✦ Sign Agreement (demo)</button>
+
+    <p class="sig-email-note" id="sig-email-note" style="display:none;">✅ In a real portal, the signed PDF downloads right here and a copy is emailed to both of you. This is a demo, so nothing was sent.</p>
   </div>
 
   <!-- Payment Section -->
   <div class="payment-section" id="payment-section">
     <div class="payment-lock-overlay" id="payment-lock">
       <span class="lock-icon">🔒</span>
-      <p class="lock-label">Sample only: payment is turned off</p>
+      <p class="lock-label">Sign the agreement above to unlock payment</p>
     </div>
     <div class="payment-grid">
-      <span class="pay-btn primary" aria-disabled="true">💳 &nbsp; Pay Deposit — $2,000</span>
-      <span class="pay-btn" aria-disabled="true">📅 &nbsp; Set Up AI System Care — $350/mo</span>
+      <button type="button" class="pay-btn primary" data-label="💳 &nbsp; Pay Deposit: $2,000" onclick="openDemoPay('Deposit','$2,000',this)">💳 &nbsp; Pay Deposit: $2,000</button>
+      <button type="button" class="pay-btn" data-label="📅 &nbsp; Set Up AI System Care: $350/mo" onclick="openDemoPay('AI System Care, month 1','$350',this)">📅 &nbsp; Set Up AI System Care: $350/mo</button>
       <a href="mailto:pinky@aiglamtechempire.com" class="pay-btn">
         ✉️ &nbsp; Questions? Email Pinky Floyd Directly
       </a>
     </div>
   </div>
 
+
+  <div id="demo-done" style="display:none;margin-top:28px;text-align:center;scroll-margin-top:110px;">
+    <h3 style="font-size:1.4rem;color:#fff;margin-bottom:6px;">Payment received (demo)</h3>
+    <p style="color:rgba(255,255,255,0.85);font-size:0.92rem;">No money moved. This is how each step shows up on the business owner's phone.</p>
+    <div class="phone-wrap">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-header">
+          <div class="phone-header-text">YOUR BUSINESS · PIPELINE</div>
+          <div class="phone-header-sub">Updated in real time</div>
+        </div>
+        <div class="p-card green">
+          <div class="p-card-stage">★ NEW INQUIRY</div>
+          <div class="p-card-name">ADESINA answered the call</div>
+          <div class="p-card-detail">Name, date and service captured</div>
+        </div>
+        <div class="p-card blue">
+          <div class="p-card-stage">✓ AGREEMENT SIGNED</div>
+          <div class="p-card-name" id="demo-signed-name"></div>
+          <div class="p-card-detail">Signed copy sent to both sides</div>
+        </div>
+        <div class="p-card purple">
+          <div class="p-card-stage">💰 PAYMENT RECEIVED</div>
+          <div class="p-card-name" id="demo-paid-name"></div>
+          <div class="p-card-detail" id="demo-paid-line"></div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="pay-btn" style="max-width:280px;margin:18px auto 0;" onclick="resetDemo()">Start the demo over</button>
+  </div>
 </div>
 </div>
 
@@ -2081,6 +2126,19 @@ style="position:absolute;top:0;left:0;width:100%;height:100%;background:#0d1b2a;
 </div>
 </div>
 
+<dialog id="demo-pay" class="demo-pay" aria-labelledby="demo-pay-title">
+<div class="demo-pay-tag">Demo only. No card is needed and nothing is charged.</div>
+<div class="demo-pay-body">
+<h3 id="demo-pay-title">AI GlamTech Empire™</h3>
+<p id="demo-item" style="color:rgba(255,255,255,0.8);font-size:0.92rem;"></p>
+<p class="demo-pay-amount" id="demo-amount"></p>
+<div class="demo-pay-row"><span>Payment method</span><span>Sample card</span></div>
+<div class="demo-pay-row"><span>Receipt</span><span>Emailed to the client</span></div>
+<button type="button" class="demo-pay-go" id="demo-pay-btn" onclick="finishDemoPay()"></button>
+<button type="button" class="demo-pay-close" onclick="document.getElementById('demo-pay').close()">Go back</button>
+</div>
+</dialog>
+
 <!-- ── Footer ─────────────────────────────────────────────────── -->
 <footer>
 Prepared by <a href="mailto:pinky@aiglamtechempire.com">Pinky Floyd</a> · AI GlamTech Empire™
@@ -2121,8 +2179,53 @@ function updateSigPreview() {
   }
 }
 
-/* Sample page: signing, PDF, email and payment are turned off. */
-function checkSigReady() {}
+/* DEMO ONLY: nothing on this page is sent, stored or charged. */
+function el(id) { return document.getElementById(id); }
+function checkSigReady() {
+  el('sign-btn').disabled = !(el('sig-name').value.trim() && el('sig-email').value.trim() && el('consent-box').checked);
+}
+function handleSign() {
+  ['sig-name', 'sig-email', 'consent-box', 'sign-btn'].forEach(id => el(id).disabled = true);
+  el('sign-btn').textContent = '✦ Agreement signed (demo)';
+  el('sig-email-note').style.display = 'block';
+  el('step2').className = 'sign-step done'; el('step2').querySelector('.step-num').textContent = '✓';
+  el('step3').className = 'sign-step active';
+  el('payment-lock').classList.add('hidden');
+  setTimeout(() => el('payment-section').scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+}
+let demoAmount = '', demoItem = '', demoTrigger = null;
+function openDemoPay(item, amount, btn) {
+  if (!el('payment-lock').classList.contains('hidden')) return;
+  demoItem = item; demoAmount = amount; demoTrigger = btn;
+  el('demo-item').textContent = item;
+  el('demo-amount').textContent = amount;
+  el('demo-pay-btn').textContent = 'Pay ' + amount + ' (demo, no charge)';
+  el('demo-pay').showModal();
+}
+function finishDemoPay() {
+  el('demo-pay').close();
+  el('step3').className = 'sign-step done'; el('step3').querySelector('.step-num').textContent = '✓';
+  el('step4').className = 'sign-step active';
+  if (demoTrigger) { demoTrigger.disabled = true; demoTrigger.textContent = '✓ Paid: ' + demoItem + ' (demo)'; }
+  const name = el('sig-name').value.trim();
+  el('demo-signed-name').textContent = name;
+  el('demo-paid-name').textContent = name;
+  el('demo-paid-line').textContent = demoItem + ' · ' + demoAmount;
+  el('demo-done').style.display = 'block';
+  setTimeout(() => el('demo-done').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+}
+function resetDemo() {
+  ['sig-name', 'sig-email'].forEach(id => { el(id).disabled = false; el(id).value = ''; });
+  el('consent-box').disabled = false; el('consent-box').checked = false;
+  el('sign-btn').disabled = true; el('sign-btn').textContent = '✦ Sign Agreement (demo)';
+  el('sig-email-note').style.display = 'none'; el('sig-preview').style.display = 'none';
+  el('step2').className = 'sign-step active'; el('step2').querySelector('.step-num').textContent = '2';
+  el('step3').className = 'sign-step'; el('step3').querySelector('.step-num').textContent = '3';
+  el('step4').className = 'sign-step';
+  document.querySelectorAll('button.pay-btn').forEach(b => { b.disabled = false; b.innerHTML = b.dataset.label; });
+  el('payment-lock').classList.remove('hidden'); el('demo-done').style.display = 'none';
+  el('step1').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 </script>
 
 </body>
